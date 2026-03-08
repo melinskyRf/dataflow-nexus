@@ -50,16 +50,6 @@ const HeroSection = () => {
           </p>
         </motion.div>
 
-        {/* Database network image */}
-        <motion.div
-          className="mt-12 max-w-4xl mx-auto rounded-xl overflow-hidden shadow-lg shadow-foreground/5"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-        >
-          <img src={databaseImg} alt="Rede de bancos de dados interconectados" className="w-full h-auto" />
-        </motion.div>
-
         {/* Dashboard preview */}
         <motion.div
           className="mt-10 max-w-5xl mx-auto"
