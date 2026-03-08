@@ -3,7 +3,7 @@ import { useRef } from "react";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
-import DemoSection from "@/components/DemoSection";
+import DemoPreviewSection from "@/components/DemoPreviewSection";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import TechnologiesSection from "@/components/TechnologiesSection";
 import SecuritySection from "@/components/SecuritySection";
@@ -50,7 +50,7 @@ const Index = () => {
       <div className="pt-40 md:pt-56">
         <SocialProof />
         <FeaturesSection />
-        <DemoSection />
+        <DemoPreviewSection />
         <TechnologiesSection />
         <SecuritySection />
         <TestimonialsSection />
