@@ -47,7 +47,7 @@ const Index = () => {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <HeroSection />
-      <div className="pt-40 md:pt-56">
+      <div className="pt-16 md:pt-20">
         <SocialProof />
         <FeaturesSection />
         <DemoPreviewSection />
