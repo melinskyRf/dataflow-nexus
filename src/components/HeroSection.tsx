@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Play } from "lucide-react";
-import dashboardImg from "@/assets/dashboard-preview.jpg";
 
 const HeroSection = () => {
   return (
