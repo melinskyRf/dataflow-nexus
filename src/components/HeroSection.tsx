@@ -1,11 +1,19 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Play } from "lucide-react";
 import dashboardImg from "@/assets/dashboard-preview.jpg";
-import databaseImg from "@/assets/database-network.jpg";
 
 const HeroSection = () => {
   return (
-    <section className="pt-28 pb-12 md:pt-36 md:pb-20">
+    <section className="relative pt-28 pb-12 md:pt-36 md:pb-20 min-h-screen">
+      {/* Spline 3D Background */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        {/* @ts-ignore */}
+        <spline-viewer
+          url="https://prod.spline.design/74v8BpONy6OROvwd/scene.splinecode"
+          style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}
+        />
+        <div className="absolute inset-0 bg-background/60" />
+      </div>
       <div className="container mx-auto px-6">
         <motion.div
           className="max-w-3xl mx-auto text-center"
