@@ -6,42 +6,41 @@
 
 @layer base {
   :root {
-    --background: 220 14% 96%;
-    --foreground: 220 14% 10%;
+    --background: 220 16% 93%;
+    --foreground: 220 20% 14%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 220 14% 10%;
+    --card: 0 0% 99%;
+    --card-foreground: 220 20% 14%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 14% 10%;
+    --popover: 0 0% 99%;
+    --popover-foreground: 220 20% 14%;
 
-    --primary: 220 14% 10%;
+    --primary: 220 70% 45%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 10% 96%;
-    --secondary-foreground: 220 14% 10%;
+    --secondary: 220 14% 90%;
+    --secondary-foreground: 220 20% 14%;
 
-    --muted: 220 10% 96%;
-    --muted-foreground: 220 8% 46%;
+    --muted: 220 14% 90%;
+    --muted-foreground: 220 10% 44%;
 
-    --accent: 220 10% 93%;
-    --accent-foreground: 220 14% 10%;
+    --accent: 220 14% 86%;
+    --accent-foreground: 220 20% 14%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 10% 90%;
-    --input: 220 10% 90%;
-    --ring: 220 14% 10%;
+    --border: 220 14% 85%;
+    --input: 220 14% 85%;
+    --ring: 220 70% 45%;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
 
-    /* Custom tokens */
-    --surface-subtle: 220 10% 98%;
+    --surface-subtle: 220 14% 95%;
     --surface-raised: 0 0% 100%;
-    --brand: 221 83% 53%;
+    --brand: 220 70% 45%;
     --brand-foreground: 0 0% 100%;
-    --success: 142 71% 45%;
+    --success: 152 60% 40%;
     --warning: 38 92% 50%;
 
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -77,9 +76,12 @@
   .section-padding {
     @apply py-20 md:py-28;
   }
+
+  .card-elevated {
+    @apply bg-card border border-border rounded-xl shadow-sm;
+  }
 }
 
-/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -92,6 +94,6 @@
 }
 
 ::selection {
-  background: hsl(var(--brand) / 0.15);
+  background: hsl(var(--primary) / 0.15);
   color: hsl(var(--foreground));
 }
