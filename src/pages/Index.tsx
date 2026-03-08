@@ -1,12 +1,35 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import Navbar from "@/components/Navbar";
+import HeroSection from "@/components/HeroSection";
+import FeaturesSection from "@/components/FeaturesSection";
+import HowItWorksSection from "@/components/HowItWorksSection";
+import TechnologiesSection from "@/components/TechnologiesSection";
+import SecuritySection from "@/components/SecuritySection";
+import TestimonialsSection from "@/components/TestimonialsSection";
+import PricingSection from "@/components/PricingSection";
+import CTASection from "@/components/CTASection";
+import Footer from "@/components/Footer";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+      <Navbar />
+      <HeroSection />
+      <div id="features">
+        <FeaturesSection />
       </div>
+      <div id="how-it-works">
+        <HowItWorksSection />
+      </div>
+      <TechnologiesSection />
+      <div id="security">
+        <SecuritySection />
+      </div>
+      <TestimonialsSection />
+      <div id="pricing">
+        <PricingSection />
+      </div>
+      <CTASection />
+      <Footer />
     </div>
   );
 };
