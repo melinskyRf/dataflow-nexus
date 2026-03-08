@@ -15,8 +15,8 @@ const Navbar = () => {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
-        scrolled ? "bg-card/90 backdrop-blur-md border-b border-border shadow-sm" : "bg-transparent"
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled ? "bg-card/85 backdrop-blur-lg border-b border-border/50 shadow-sm" : "bg-transparent"
       }`}
     >
       <div className="container mx-auto px-6 h-14 flex items-center justify-between">
@@ -27,17 +27,17 @@ const Navbar = () => {
 
         <div className="hidden md:flex items-center gap-6">
           {navItems.map((item) => (
-            <a key={item} href="#" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors">
+            <a key={item} href="#" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors duration-200">
               {item}
             </a>
           ))}
         </div>
 
         <div className="hidden md:flex items-center gap-2">
-          <a href="#" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5">
+          <a href="#" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors duration-200 px-3 py-1.5">
             Entrar
           </a>
-          <a href="#" className="text-[13px] font-semibold bg-primary text-primary-foreground px-5 py-2 rounded-lg hover:opacity-90 transition-opacity shadow-sm shadow-primary/20">
+          <a href="#" className="text-[13px] font-semibold bg-primary text-primary-foreground px-5 py-2 rounded-lg hover:opacity-90 transition-all duration-300 shadow-sm shadow-primary/15">
             Começar grátis
           </a>
         </div>
@@ -48,7 +48,7 @@ const Navbar = () => {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden bg-card border-b border-border px-6 py-4 space-y-3">
+        <div className="md:hidden bg-card/95 backdrop-blur-lg border-b border-border/50 px-6 py-4 space-y-3">
           {navItems.map((item) => (
             <a key={item} href="#" className="block text-sm text-muted-foreground" onClick={() => setMobileOpen(false)}>
               {item}
