@@ -14,7 +14,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+        heading: ['Inter', 'system-ui', 'sans-serif'],
+        button: ['Cabin', 'system-ui', 'sans-serif'],
+        accent: ['Instrument Serif', 'serif'],
         mono: ['IBM Plex Mono', 'monospace'],
       },
       colors: {
