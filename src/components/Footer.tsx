@@ -13,7 +13,7 @@ const Footer = () => (
       <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-10">
         <div className="col-span-2 md:col-span-1">
           <a href="/" className="flex items-center gap-2 mb-3">
-            <Database className="w-4 h-4 text-brand" />
+            <Database className="w-4 h-4 text-primary" />
             <span className="font-semibold text-sm text-foreground">DataFlow</span>
           </a>
           <p className="text-xs text-muted-foreground leading-relaxed">
