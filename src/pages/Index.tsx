@@ -50,7 +50,7 @@ const Index = () => {
       <div className="pt-40 md:pt-56">
         <SocialProof />
         <FeaturesSection />
-        <HowItWorksSection />
+        <DemoSection />
         <TechnologiesSection />
         <SecuritySection />
         <TestimonialsSection />
