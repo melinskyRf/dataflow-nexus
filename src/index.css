@@ -6,54 +6,54 @@
 
 @layer base {
   :root {
-    --background: 220 12% 91%;
-    --foreground: 220 15% 20%;
+    --background: 216 18% 93%;
+    --foreground: 220 12% 25%;
 
-    --card: 220 10% 96%;
-    --card-foreground: 220 15% 20%;
+    --card: 216 14% 96%;
+    --card-foreground: 220 12% 25%;
 
-    --popover: 220 10% 96%;
-    --popover-foreground: 220 15% 20%;
+    --popover: 216 14% 96%;
+    --popover-foreground: 220 12% 25%;
 
-    --primary: 220 50% 42%;
-    --primary-foreground: 220 10% 96%;
+    --primary: 220 40% 48%;
+    --primary-foreground: 216 14% 97%;
 
-    --secondary: 220 10% 87%;
-    --secondary-foreground: 220 15% 20%;
+    --secondary: 216 12% 89%;
+    --secondary-foreground: 220 12% 25%;
 
-    --muted: 220 10% 87%;
-    --muted-foreground: 220 8% 50%;
+    --muted: 216 12% 89%;
+    --muted-foreground: 216 8% 52%;
 
-    --accent: 220 10% 84%;
-    --accent-foreground: 220 15% 20%;
+    --accent: 216 10% 86%;
+    --accent-foreground: 220 12% 25%;
 
-    --destructive: 0 50% 48%;
+    --destructive: 0 45% 50%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 10% 82%;
-    --input: 220 10% 82%;
-    --ring: 220 50% 42%;
+    --border: 216 12% 84%;
+    --input: 216 12% 84%;
+    --ring: 220 40% 48%;
 
     --radius: 0.625rem;
 
-    --surface-subtle: 220 10% 93%;
-    --surface-raised: 220 10% 97%;
-    --brand: 220 50% 42%;
-    --brand-foreground: 220 10% 96%;
-    --success: 152 40% 38%;
-    --warning: 38 60% 48%;
+    --surface-subtle: 216 12% 94%;
+    --surface-raised: 216 14% 97%;
+    --brand: 220 40% 48%;
+    --brand-foreground: 216 14% 97%;
+    --success: 152 35% 42%;
+    --warning: 38 55% 50%;
 
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
     --font-mono: 'IBM Plex Mono', monospace;
 
-    --sidebar-background: 220 10% 95%;
-    --sidebar-foreground: 220 10% 30%;
-    --sidebar-primary: 220 12% 15%;
-    --sidebar-primary-foreground: 220 10% 96%;
-    --sidebar-accent: 220 10% 92%;
-    --sidebar-accent-foreground: 220 12% 15%;
-    --sidebar-border: 220 10% 86%;
-    --sidebar-ring: 220 50% 42%;
+    --sidebar-background: 216 12% 95%;
+    --sidebar-foreground: 216 10% 32%;
+    --sidebar-primary: 220 10% 18%;
+    --sidebar-primary-foreground: 216 14% 97%;
+    --sidebar-accent: 216 10% 92%;
+    --sidebar-accent-foreground: 220 10% 18%;
+    --sidebar-border: 216 10% 88%;
+    --sidebar-ring: 220 40% 48%;
   }
 }
 
@@ -82,7 +82,7 @@
   }
 
   .card-elevated {
-    @apply bg-card border border-border/60 rounded-xl shadow-sm;
+    @apply bg-card border border-border/50 rounded-xl shadow-sm;
   }
 }
 
@@ -98,6 +98,6 @@
 }
 
 ::selection {
-  background: hsl(var(--primary) / 0.12);
+  background: hsl(var(--primary) / 0.1);
   color: hsl(var(--foreground));
 }

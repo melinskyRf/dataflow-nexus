@@ -1,20 +1,26 @@
 import { motion, useInView } from "framer-motion";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import {
   Activity, Database, Cpu, HardDrive, Search, Bell, Settings,
   ChevronDown, ArrowUpRight, ArrowDownRight, BarChart3, Layers,
   Shield, Users, Zap, Clock, CheckCircle2, AlertTriangle, XCircle,
   Terminal, GitBranch, RefreshCw, Download, Filter, MoreHorizontal,
-  Eye, Trash2, Copy, ExternalLink, Table, Key, FileCode
+  Eye, Trash2, Copy, ExternalLink, Table, Key, FileCode, Play,
+  CornerDownLeft
 } from "lucide-react";
+import {
+  LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid,
+  Tooltip, ResponsiveContainer, BarChart, Bar
+} from "recharts";
 
-type SidebarTab = "dashboard" | "databases" | "schemas" | "queries" | "security" | "team" | "settings";
+type SidebarTab = "dashboard" | "databases" | "schemas" | "queries" | "security" | "team" | "terminal" | "settings";
 
 const sidebarItems: { icon: any; label: string; tab: SidebarTab }[] = [
   { icon: BarChart3, label: "Dashboard", tab: "dashboard" },
   { icon: Database, label: "Bancos de dados", tab: "databases" },
   { icon: Layers, label: "Schemas", tab: "schemas" },
   { icon: Activity, label: "Queries", tab: "queries" },
+  { icon: Terminal, label: "SQL Terminal", tab: "terminal" },
   { icon: Shield, label: "Segurança", tab: "security" },
   { icon: Users, label: "Equipe", tab: "team" },
   { icon: Settings, label: "Configurações", tab: "settings" },
@@ -73,6 +79,87 @@ const securityLogs = [
   { event: "Certificado SSL renovado", user: "sistema", ip: "—", time: "1d atrás" },
 ];
 
+// Chart data generators
+const generateChartData = () => {
+  const hours = ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"];
+  return hours.map((h) => ({
+    time: h,
+    queries: Math.floor(Math.random() * 8000 + 2000),
+    latency: +(Math.random() * 8 + 2).toFixed(1),
+    connections: Math.floor(Math.random() * 150 + 100),
+    cpu: Math.floor(Math.random() * 40 + 20),
+    memory: Math.floor(Math.random() * 30 + 40),
+  }));
+};
+
+const generateBarData = () => {
+  return ["users", "orders", "products", "analytics", "sessions", "logs"].map((t) => ({
+    table: t,
+    queries: Math.floor(Math.random() * 5000 + 500),
+    slow: Math.floor(Math.random() * 100 + 5),
+  }));
+};
+
+// SQL Terminal simulated responses
+const sqlResponses: Record<string, { columns: string[]; rows: string[][]; time: string; rowCount: number }> = {
+  "select * from users limit 5": {
+    columns: ["id", "name", "email", "active", "created_at"],
+    rows: [
+      ["1", "João Silva", "joao@email.com", "true", "2025-01-15"],
+      ["2", "Maria Santos", "maria@email.com", "true", "2025-02-20"],
+      ["3", "Pedro Costa", "pedro@email.com", "false", "2025-03-10"],
+      ["4", "Ana Oliveira", "ana@email.com", "true", "2025-04-05"],
+      ["5", "Carlos Lima", "carlos@email.com", "true", "2025-05-12"],
+    ],
+    time: "4ms",
+    rowCount: 5,
+  },
+  "select count(*) from orders": {
+    columns: ["count"],
+    rows: [["4,823,451"]],
+    time: "12ms",
+    rowCount: 1,
+  },
+  "select table_name, pg_size_pretty(pg_total_relation_size(table_name::text)) as size from information_schema.tables where table_schema = 'public' limit 5": {
+    columns: ["table_name", "size"],
+    rows: [["users", "890 MB"], ["orders", "3.2 GB"], ["products", "120 MB"], ["analytics_events", "45 GB"], ["sessions", "56 MB"]],
+    time: "8ms",
+    rowCount: 5,
+  },
+  "show tables": {
+    columns: ["table_name"],
+    rows: [["users"], ["orders"], ["products"], ["analytics_events"], ["sessions"], ["notifications"]],
+    time: "2ms",
+    rowCount: 6,
+  },
+  "select * from orders limit 3": {
+    columns: ["id", "user_id", "total", "status", "created_at"],
+    rows: [
+      ["4521", "1", "R$ 299,90", "shipped", "2026-03-07"],
+      ["4520", "3", "R$ 149,50", "pending", "2026-03-07"],
+      ["4519", "2", "R$ 89,90", "delivered", "2026-03-06"],
+    ],
+    time: "6ms",
+    rowCount: 3,
+  },
+  "explain select * from users where email = 'test@test.com'": {
+    columns: ["QUERY PLAN"],
+    rows: [
+      ["Index Scan using idx_users_email on users  (cost=0.42..8.44 rows=1 width=128)"],
+      ["  Index Cond: (email = 'test@test.com'::text)"],
+    ],
+    time: "1ms",
+    rowCount: 2,
+  },
+};
+
+const getDefaultSqlResponse = (query: string) => ({
+  columns: ["resultado"],
+  rows: [["Query executada com sucesso"]],
+  time: `${Math.floor(Math.random() * 20 + 1)}ms`,
+  rowCount: 1,
+});
+
 const StatusDot = ({ status }: { status: string }) => {
   const colors: Record<string, string> = { healthy: "bg-success", warning: "bg-warning", error: "bg-destructive", online: "bg-success", offline: "bg-muted-foreground/30" };
   return <span className={`w-2 h-2 rounded-full ${colors[status] || "bg-muted"} inline-block`} />;
@@ -82,25 +169,26 @@ const ProgressBar = ({ value, max, color = "bg-primary" }: { value: number; max?
   const pct = max ? (value / max) * 100 : value;
   const barColor = pct > 80 ? "bg-destructive" : pct > 60 ? "bg-warning" : color;
   return (
-    <div className="w-full h-1.5 bg-border/50 rounded-full overflow-hidden">
+    <div className="w-full h-1.5 bg-border/40 rounded-full overflow-hidden">
       <div className={`h-full rounded-full ${barColor} transition-all duration-700`} style={{ width: `${pct}%` }} />
     </div>
   );
 };
 
-// Mini sparkline chart
-const Sparkline = ({ data, color = "text-primary" }: { data: number[]; color?: string }) => {
-  const max = Math.max(...data);
-  const min = Math.min(...data);
-  const range = max - min || 1;
-  const h = 28;
-  const w = 80;
-  const points = data.map((v, i) => `${(i / (data.length - 1)) * w},${h - ((v - min) / range) * h}`).join(" ");
-  return (
-    <svg width={w} height={h} className={color}>
-      <polyline fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" points={points} />
-    </svg>
-  );
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (active && payload?.length) {
+    return (
+      <div className="bg-card border border-border/60 rounded-lg px-3 py-2 shadow-lg text-[11px]">
+        <p className="text-muted-foreground mb-1">{label}</p>
+        {payload.map((p: any) => (
+          <p key={p.name} className="font-medium text-foreground">
+            {p.name}: <span style={{ color: p.color }}>{p.value.toLocaleString()}</span>
+          </p>
+        ))}
+      </div>
+    );
+  }
+  return null;
 };
 
 const DemoSection = () => {
@@ -111,8 +199,16 @@ const DemoSection = () => {
   const [selectedDb, setSelectedDb] = useState<string | null>(null);
   const [queryFilter, setQueryFilter] = useState<"all" | "slow">("all");
   const [liveCounter, setLiveCounter] = useState(10243);
+  const [chartData] = useState(generateChartData);
+  const [barData] = useState(generateBarData);
 
-  // Simulate live counter
+  // SQL Terminal state
+  const [sqlInput, setSqlInput] = useState("");
+  const [sqlHistory, setSqlHistory] = useState<{ query: string; result: typeof sqlResponses[string]; isError?: boolean }[]>([]);
+  const [sqlLoading, setSqlLoading] = useState(false);
+  const terminalEndRef = useRef<HTMLDivElement>(null);
+  const sqlInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     const interval = setInterval(() => {
       setLiveCounter((c) => c + Math.floor(Math.random() * 50) - 10);
@@ -120,26 +216,41 @@ const DemoSection = () => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    terminalEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [sqlHistory]);
+
+  const executeSql = useCallback(() => {
+    if (!sqlInput.trim()) return;
+    const q = sqlInput.trim();
+    setSqlInput("");
+    setSqlLoading(true);
+
+    setTimeout(() => {
+      const key = q.toLowerCase().replace(/;$/, "").trim();
+      if (key.startsWith("drop") || key.startsWith("truncate")) {
+        setSqlHistory((h) => [...h, { query: q, result: { columns: ["erro"], rows: [["⚠️ Operação bloqueada no modo demo"]], time: "0ms", rowCount: 0 }, isError: true }]);
+      } else {
+        const result = sqlResponses[key] || getDefaultSqlResponse(q);
+        setSqlHistory((h) => [...h, { query: q, result }]);
+      }
+      setSqlLoading(false);
+    }, 300 + Math.random() * 500);
+  }, [sqlInput]);
+
   const filteredQueries = queryFilter === "slow" ? recentQueries.filter((q) => q.status === "slow") : recentQueries;
 
   const renderContent = () => {
     switch (activeSidebar) {
-      case "dashboard":
-        return renderDashboard();
-      case "databases":
-        return renderDatabases();
-      case "schemas":
-        return renderSchemas();
-      case "queries":
-        return renderQueriesPage();
-      case "security":
-        return renderSecurity();
-      case "team":
-        return renderTeam();
-      case "settings":
-        return renderSettings();
-      default:
-        return renderDashboard();
+      case "dashboard": return renderDashboard();
+      case "databases": return renderDatabases();
+      case "schemas": return renderSchemas();
+      case "queries": return renderQueriesPage();
+      case "terminal": return renderTerminal();
+      case "security": return renderSecurity();
+      case "team": return renderTeam();
+      case "settings": return renderSettings();
+      default: return renderDashboard();
     }
   };
 
@@ -148,30 +259,88 @@ const DemoSection = () => {
       {/* Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         {[
-          { label: "Queries/s", value: liveCounter.toLocaleString(), change: "+12%", up: true, icon: Zap, spark: [40, 55, 42, 60, 48, 70, 65, 58, 72, 68] },
-          { label: "Latência média", value: "4.6ms", change: "-8%", up: false, icon: Clock, spark: [8, 6, 7, 5, 6, 4, 5, 4, 5, 4] },
-          { label: "Bancos ativos", value: "4/5", change: "", up: true, icon: Database, spark: [5, 5, 5, 4, 5, 5, 4, 5, 5, 4] },
-          { label: "Conexões", value: "329", change: "+3%", up: true, icon: Activity, spark: [280, 310, 295, 320, 305, 330, 315, 340, 325, 329] },
+          { label: "Queries/s", value: liveCounter.toLocaleString(), change: "+12%", up: true, icon: Zap },
+          { label: "Latência média", value: "4.6ms", change: "-8%", up: false, icon: Clock },
+          { label: "Bancos ativos", value: "4/5", change: "", up: true, icon: Database },
+          { label: "Conexões", value: "329", change: "+3%", up: true, icon: Activity },
         ].map((m) => (
           <div key={m.label} className="bg-card border border-border/40 rounded-lg p-3.5">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] text-muted-foreground">{m.label}</span>
-              <m.icon className="w-3.5 h-3.5 text-muted-foreground/50" />
+              <m.icon className="w-3.5 h-3.5 text-muted-foreground/40" />
             </div>
-            <div className="flex items-end justify-between">
-              <div>
-                <span className="text-lg font-bold text-foreground">{m.value}</span>
-                {m.change && (
-                  <span className="text-[10px] font-medium flex items-center gap-0.5 text-success ml-1 inline-flex">
-                    {m.up ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                    {m.change}
-                  </span>
-                )}
-              </div>
-              <Sparkline data={m.spark} color="text-primary/40" />
+            <div className="flex items-baseline gap-2">
+              <span className="text-lg font-bold text-foreground">{m.value}</span>
+              {m.change && (
+                <span className="text-[10px] font-medium flex items-center gap-0.5 text-success">
+                  {m.up ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                  {m.change}
+                </span>
+              )}
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Charts row */}
+      <div className="grid lg:grid-cols-2 gap-3 mb-5">
+        {/* Queries over time */}
+        <div className="bg-card border border-border/40 rounded-lg p-4">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold text-foreground">Queries por hora</span>
+            <span className="text-[10px] text-muted-foreground">Últimas 24h</span>
+          </div>
+          <ResponsiveContainer width="100%" height={160}>
+            <AreaChart data={chartData}>
+              <defs>
+                <linearGradient id="queryGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="hsl(220, 40%, 48%)" stopOpacity={0.15} />
+                  <stop offset="95%" stopColor="hsl(220, 40%, 48%)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(216, 12%, 84%)" strokeOpacity={0.4} />
+              <XAxis dataKey="time" tick={{ fontSize: 10, fill: "hsl(216, 8%, 52%)" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10, fill: "hsl(216, 8%, 52%)" }} axisLine={false} tickLine={false} width={35} />
+              <Tooltip content={<CustomTooltip />} />
+              <Area type="monotone" dataKey="queries" stroke="hsl(220, 40%, 48%)" strokeWidth={2} fill="url(#queryGrad)" name="Queries" animationDuration={1500} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Latency over time */}
+        <div className="bg-card border border-border/40 rounded-lg p-4">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold text-foreground">Latência média (ms)</span>
+            <span className="text-[10px] text-muted-foreground">Últimas 24h</span>
+          </div>
+          <ResponsiveContainer width="100%" height={160}>
+            <LineChart data={chartData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(216, 12%, 84%)" strokeOpacity={0.4} />
+              <XAxis dataKey="time" tick={{ fontSize: 10, fill: "hsl(216, 8%, 52%)" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10, fill: "hsl(216, 8%, 52%)" }} axisLine={false} tickLine={false} width={25} />
+              <Tooltip content={<CustomTooltip />} />
+              <Line type="monotone" dataKey="latency" stroke="hsl(152, 35%, 42%)" strokeWidth={2} dot={false} name="Latência" animationDuration={1500} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Queries by table bar chart */}
+      <div className="bg-card border border-border/40 rounded-lg p-4 mb-5">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-semibold text-foreground">Queries por tabela</span>
+          <span className="text-[10px] text-muted-foreground">Hoje</span>
+        </div>
+        <ResponsiveContainer width="100%" height={140}>
+          <BarChart data={barData}>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(216, 12%, 84%)" strokeOpacity={0.4} />
+            <XAxis dataKey="table" tick={{ fontSize: 10, fill: "hsl(216, 8%, 52%)" }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 10, fill: "hsl(216, 8%, 52%)" }} axisLine={false} tickLine={false} width={35} />
+            <Tooltip content={<CustomTooltip />} />
+            <Bar dataKey="queries" fill="hsl(220, 40%, 48%)" radius={[3, 3, 0, 0]} name="Total" animationDuration={1200} />
+            <Bar dataKey="slow" fill="hsl(38, 55%, 50%)" radius={[3, 3, 0, 0]} name="Lentas" animationDuration={1200} />
+          </BarChart>
+        </ResponsiveContainer>
       </div>
 
       {/* DB list */}
@@ -185,7 +354,7 @@ const DemoSection = () => {
         </div>
         <div className="divide-y divide-border/30">
           {databases.map((db) => (
-            <button key={db.name} onClick={() => setSelectedDb(selectedDb === db.name ? null : db.name)} className="w-full text-left px-4 py-3 hover:bg-secondary/30 transition-colors duration-200">
+            <button key={db.name} onClick={() => setSelectedDb(selectedDb === db.name ? null : db.name)} className="w-full text-left px-4 py-3 hover:bg-secondary/20 transition-colors duration-200">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <StatusDot status={db.status} />
@@ -211,13 +380,9 @@ const DemoSection = () => {
                     { label: "Uptime", value: db.uptime },
                     { label: "Status", value: db.status === "healthy" ? "Saudável" : db.status === "warning" ? "Atenção" : "Offline", statusColor: db.status },
                   ].map((item: any) => (
-                    <div key={item.label} className="bg-background/80 rounded-md p-2.5">
-                      <div className="text-[10px] text-muted-foreground mb-1 flex items-center gap-1">
-                        {item.icon && <item.icon className="w-3 h-3" />} {item.label}
-                      </div>
-                      <div className={`text-xs font-semibold ${item.statusColor === "healthy" ? "text-success" : item.statusColor === "warning" ? "text-warning" : item.statusColor === "error" ? "text-destructive" : "text-foreground"}`}>
-                        {item.value}
-                      </div>
+                    <div key={item.label} className="bg-background/60 rounded-md p-2.5">
+                      <div className="text-[10px] text-muted-foreground mb-1 flex items-center gap-1">{item.icon && <item.icon className="w-3 h-3" />} {item.label}</div>
+                      <div className={`text-xs font-semibold ${item.statusColor === "healthy" ? "text-success" : item.statusColor === "warning" ? "text-warning" : item.statusColor === "error" ? "text-destructive" : "text-foreground"}`}>{item.value}</div>
                       {item.bar && <div className="mt-1"><ProgressBar value={parseFloat(item.value)} /></div>}
                     </div>
                   ))}
@@ -306,11 +471,8 @@ const DemoSection = () => {
           <span>Tabela</span><span className="text-right">Linhas</span><span className="text-right">Tamanho</span><span className="text-right">Cols</span><span className="text-right">Idx</span><span className="text-right">Modificado</span>
         </div>
         {schemasTables.map((t) => (
-          <div key={t.name} className="grid grid-cols-[1fr_80px_80px_60px_60px_80px] px-4 py-2.5 border-b border-border/20 last:border-0 hover:bg-secondary/30 transition-colors items-center">
-            <div className="flex items-center gap-2">
-              <Table className="w-3 h-3 text-primary/50" />
-              <span className="text-xs font-medium font-mono text-foreground">{t.name}</span>
-            </div>
+          <div key={t.name} className="grid grid-cols-[1fr_80px_80px_60px_60px_80px] px-4 py-2.5 border-b border-border/20 last:border-0 hover:bg-secondary/20 transition-colors items-center">
+            <div className="flex items-center gap-2"><Table className="w-3 h-3 text-primary/40" /><span className="text-xs font-medium font-mono text-foreground">{t.name}</span></div>
             <span className="text-[11px] text-muted-foreground text-right">{t.rows}</span>
             <span className="text-[11px] text-muted-foreground text-right">{t.size}</span>
             <span className="text-[11px] text-muted-foreground text-right">{t.columns}</span>
@@ -336,7 +498,7 @@ const DemoSection = () => {
       <div className="bg-card border border-border/40 rounded-lg overflow-hidden">
         <div className="divide-y divide-border/30">
           {filteredQueries.map((q, i) => (
-            <div key={i} className="px-4 py-3 hover:bg-secondary/30 transition-colors duration-200">
+            <div key={i} className="px-4 py-3 hover:bg-secondary/20 transition-colors duration-200">
               <div className="flex items-start justify-between gap-3 mb-1.5">
                 <code className="text-[11px] font-mono text-foreground/80 break-all leading-relaxed flex-1">{q.query}</code>
                 <div className="flex items-center gap-1 shrink-0">
@@ -359,11 +521,132 @@ const DemoSection = () => {
     </motion.div>
   );
 
+  const renderTerminal = () => (
+    <motion.div key="terminal" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="flex flex-col h-full">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h3 className="text-sm font-semibold text-foreground">SQL Terminal</h3>
+          <p className="text-[11px] text-muted-foreground mt-0.5">Conectado a prod-primary (PostgreSQL 16.2)</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1 text-[10px] text-success"><span className="w-1.5 h-1.5 rounded-full bg-success" /> Conectado</span>
+        </div>
+      </div>
+
+      {/* Terminal body */}
+      <div className="bg-foreground/95 rounded-lg overflow-hidden flex-1 flex flex-col min-h-[350px]">
+        {/* Terminal header */}
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-foreground/10">
+          <div className="flex gap-1.5">
+            <div className="w-2 h-2 rounded-full bg-destructive/60" />
+            <div className="w-2 h-2 rounded-full bg-warning/60" />
+            <div className="w-2 h-2 rounded-full bg-success/60" />
+          </div>
+          <span className="text-[10px] text-primary-foreground/40 font-mono ml-1">psql — prod-primary</span>
+        </div>
+
+        {/* Terminal output */}
+        <div className="flex-1 overflow-y-auto p-3 space-y-3 font-mono text-[11px]" onClick={() => sqlInputRef.current?.focus()}>
+          {/* Welcome */}
+          <div className="text-primary-foreground/40">
+            <p>DataFlow SQL Terminal v2.4</p>
+            <p>Conectado a prod-primary (PostgreSQL 16.2)</p>
+            <p className="mt-1">Tente: <span className="text-primary-foreground/60">SELECT * FROM users LIMIT 5</span> ou <span className="text-primary-foreground/60">SHOW TABLES</span></p>
+            <p className="text-primary-foreground/30 mt-1">────────────────────────────────────</p>
+          </div>
+
+          {/* History */}
+          {sqlHistory.map((entry, i) => (
+            <div key={i}>
+              <div className="flex items-center gap-1.5 text-primary-foreground/60">
+                <span className="text-success/70">❯</span>
+                <span>{entry.query}</span>
+              </div>
+              <div className="mt-1.5">
+                {entry.isError ? (
+                  <p className="text-destructive/80">{entry.result.rows[0][0]}</p>
+                ) : (
+                  <>
+                    {/* Table header */}
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead>
+                          <tr className="border-b border-primary-foreground/10">
+                            {entry.result.columns.map((col) => (
+                              <th key={col} className="text-left text-primary-foreground/50 px-2 py-1 font-medium">{col}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {entry.result.rows.map((row, ri) => (
+                            <tr key={ri} className="border-b border-primary-foreground/5">
+                              {row.map((cell, ci) => (
+                                <td key={ci} className="text-primary-foreground/80 px-2 py-0.5">{cell}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="text-primary-foreground/30 mt-1.5">
+                      {entry.result.rowCount} row(s) · {entry.result.time}
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+
+          {sqlLoading && (
+            <div className="flex items-center gap-2 text-primary-foreground/40">
+              <span className="animate-pulse">●</span> Executando...
+            </div>
+          )}
+
+          <div ref={terminalEndRef} />
+        </div>
+
+        {/* Input */}
+        <div className="border-t border-foreground/10 px-3 py-2 flex items-center gap-2">
+          <span className="text-success/70 font-mono text-[11px]">❯</span>
+          <input
+            ref={sqlInputRef}
+            type="text"
+            value={sqlInput}
+            onChange={(e) => setSqlInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") executeSql(); }}
+            placeholder="Digite uma query SQL..."
+            className="flex-1 bg-transparent text-primary-foreground/80 font-mono text-[11px] outline-none placeholder:text-primary-foreground/20"
+            disabled={sqlLoading}
+          />
+          <button
+            onClick={executeSql}
+            disabled={sqlLoading || !sqlInput.trim()}
+            className="text-primary-foreground/30 hover:text-primary-foreground/60 transition-colors disabled:opacity-30"
+          >
+            <CornerDownLeft className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Suggestions */}
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {["SELECT * FROM users LIMIT 5", "SELECT COUNT(*) FROM orders", "SHOW TABLES", "EXPLAIN SELECT * FROM users WHERE email = 'test@test.com'"].map((q) => (
+          <button
+            key={q}
+            onClick={() => { setSqlInput(q); sqlInputRef.current?.focus(); }}
+            className="text-[10px] font-mono bg-card border border-border/40 px-2 py-1 rounded hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
+          >
+            {q.length > 35 ? q.slice(0, 35) + "..." : q}
+          </button>
+        ))}
+      </div>
+    </motion.div>
+  );
+
   const renderSecurity = () => (
     <motion.div key="security" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
       <h3 className="text-sm font-semibold text-foreground mb-4">Segurança & Auditoria</h3>
-      
-      {/* Status cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         {[
           { label: "TLS 1.3", status: "Ativo", color: "text-success" },
@@ -377,8 +660,6 @@ const DemoSection = () => {
           </div>
         ))}
       </div>
-
-      {/* Audit log */}
       <div className="bg-card border border-border/40 rounded-lg overflow-hidden">
         <div className="px-4 py-3 border-b border-border/40 flex items-center justify-between">
           <span className="text-xs font-semibold text-foreground">Log de auditoria</span>
@@ -386,16 +667,9 @@ const DemoSection = () => {
         </div>
         <div className="divide-y divide-border/30">
           {securityLogs.map((log, i) => (
-            <div key={i} className="px-4 py-2.5 flex items-center justify-between hover:bg-secondary/30 transition-colors">
-              <div className="flex items-center gap-2">
-                <Key className="w-3 h-3 text-muted-foreground/50" />
-                <span className="text-xs text-foreground">{log.event}</span>
-              </div>
-              <div className="flex items-center gap-4 text-[10px] text-muted-foreground">
-                <span>{log.user}</span>
-                <span className="font-mono">{log.ip}</span>
-                <span>{log.time}</span>
-              </div>
+            <div key={i} className="px-4 py-2.5 flex items-center justify-between hover:bg-secondary/20 transition-colors">
+              <div className="flex items-center gap-2"><Key className="w-3 h-3 text-muted-foreground/40" /><span className="text-xs text-foreground">{log.event}</span></div>
+              <div className="flex items-center gap-4 text-[10px] text-muted-foreground"><span>{log.user}</span><span className="font-mono">{log.ip}</span><span>{log.time}</span></div>
             </div>
           ))}
         </div>
@@ -412,10 +686,10 @@ const DemoSection = () => {
       <div className="bg-card border border-border/40 rounded-lg overflow-hidden">
         <div className="divide-y divide-border/30">
           {teamMembers.map((m) => (
-            <div key={m.email} className="px-4 py-3 flex items-center justify-between hover:bg-secondary/30 transition-colors">
+            <div key={m.email} className="px-4 py-3 flex items-center justify-between hover:bg-secondary/20 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-primary/8 flex items-center justify-center">
                     <span className="text-[10px] font-semibold text-primary">{m.name.split(" ").map((n) => n[0]).join("")}</span>
                   </div>
                   <StatusDot status={m.status} />
@@ -426,7 +700,7 @@ const DemoSection = () => {
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${m.role === "Admin" ? "bg-primary/10 text-primary" : m.role === "Editor" ? "bg-warning/10 text-warning" : "bg-secondary text-muted-foreground"}`}>{m.role}</span>
+                <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${m.role === "Admin" ? "bg-primary/8 text-primary" : m.role === "Editor" ? "bg-warning/10 text-warning" : "bg-secondary text-muted-foreground"}`}>{m.role}</span>
                 <span className="text-[10px] text-muted-foreground">{m.lastActive}</span>
                 <button className="p-1 rounded hover:bg-secondary"><MoreHorizontal className="w-3.5 h-3.5 text-muted-foreground" /></button>
               </div>
@@ -440,7 +714,7 @@ const DemoSection = () => {
   const renderSettings = () => (
     <motion.div key="settings" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
       <h3 className="text-sm font-semibold text-foreground mb-4">Configurações</h3>
-      <div className="space-y-4">
+      <div className="space-y-3">
         {[
           { title: "Notificações", desc: "Alertas por email e Slack quando métricas ultrapassarem limites.", toggle: true },
           { title: "Backup automático", desc: "Backups diários com retenção de 30 dias.", toggle: true },
@@ -491,11 +765,11 @@ const DemoSection = () => {
           transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
         >
           {/* Window chrome */}
-          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/60 bg-surface-subtle">
+          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/50 bg-surface-subtle">
             <div className="flex gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-destructive/40" />
-              <div className="w-2.5 h-2.5 rounded-full bg-warning/40" />
-              <div className="w-2.5 h-2.5 rounded-full bg-success/40" />
+              <div className="w-2.5 h-2.5 rounded-full bg-destructive/30" />
+              <div className="w-2.5 h-2.5 rounded-full bg-warning/30" />
+              <div className="w-2.5 h-2.5 rounded-full bg-success/30" />
             </div>
             <span className="text-[11px] text-muted-foreground font-mono ml-2">app.dataflow.io</span>
             <div className="ml-auto flex items-center gap-2">
@@ -504,9 +778,9 @@ const DemoSection = () => {
             </div>
           </div>
 
-          <div className="flex min-h-[580px]">
+          <div className="flex min-h-[600px]">
             {/* Sidebar */}
-            <div className="hidden md:flex flex-col w-52 border-r border-border/40 bg-card py-3 shrink-0">
+            <div className="hidden md:flex flex-col w-52 border-r border-border/30 bg-card py-3 shrink-0">
               <div className="px-4 mb-4 flex items-center gap-2">
                 <Database className="w-4 h-4 text-primary" />
                 <span className="text-sm font-semibold text-foreground">DataFlow</span>
@@ -518,19 +792,19 @@ const DemoSection = () => {
                     onClick={() => { setActiveSidebar(item.tab); setActiveTab("overview"); }}
                     className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors duration-200 ${
                       activeSidebar === item.tab
-                        ? "bg-primary/10 text-primary font-medium"
-                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        ? "bg-primary/8 text-primary font-medium"
+                        : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
                     }`}
                   >
                     <item.icon className="w-3.5 h-3.5" />
                     {item.label}
-                    {item.tab === "security" && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-success" />}
+                    {item.tab === "terminal" && <span className="ml-auto text-[9px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-medium">NOVO</span>}
                   </button>
                 ))}
               </nav>
-              <div className="px-4 pt-3 border-t border-border/40 mt-2">
+              <div className="px-4 pt-3 border-t border-border/30 mt-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-primary/15 flex items-center justify-center">
+                  <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center">
                     <span className="text-[10px] font-semibold text-primary">JD</span>
                   </div>
                   <div>
@@ -542,13 +816,13 @@ const DemoSection = () => {
             </div>
 
             {/* Mobile sidebar */}
-            <div className="md:hidden flex overflow-x-auto border-b border-border/40 bg-card px-2 py-2 gap-1 shrink-0">
+            <div className="md:hidden flex overflow-x-auto border-b border-border/30 bg-card px-2 py-2 gap-1 shrink-0">
               {sidebarItems.map((item) => (
                 <button
                   key={item.label}
                   onClick={() => setActiveSidebar(item.tab)}
                   className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] transition-colors ${
-                    activeSidebar === item.tab ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground"
+                    activeSidebar === item.tab ? "bg-primary/8 text-primary font-medium" : "text-muted-foreground"
                   }`}
                 >
                   <item.icon className="w-3 h-3" />
@@ -558,20 +832,19 @@ const DemoSection = () => {
             </div>
 
             {/* Main */}
-            <div className="flex-1 bg-background/50 overflow-hidden flex flex-col">
-              {/* Top bar for dashboard */}
+            <div className="flex-1 bg-background/40 overflow-hidden flex flex-col">
               {activeSidebar === "dashboard" && (
-                <div className="flex items-center justify-between px-5 py-3 border-b border-border/40 shrink-0">
+                <div className="flex items-center justify-between px-5 py-3 border-b border-border/30 shrink-0">
                   <div className="flex items-center gap-3">
                     {(["overview", "queries", "alerts"] as const).map((tab) => (
-                      <button key={tab} onClick={() => setActiveTab(tab)} className={`text-xs px-3 py-1.5 rounded-md transition-all duration-200 ${activeTab === tab ? "bg-primary/10 text-primary font-medium" : "text-muted-foreground hover:text-foreground"}`}>
+                      <button key={tab} onClick={() => setActiveTab(tab)} className={`text-xs px-3 py-1.5 rounded-md transition-all duration-200 ${activeTab === tab ? "bg-primary/8 text-primary font-medium" : "text-muted-foreground hover:text-foreground"}`}>
                         {tab === "overview" ? "Visão geral" : tab === "queries" ? "Queries" : "Alertas"}
-                        {tab === "alerts" && <span className="ml-1.5 bg-destructive/15 text-destructive text-[10px] px-1.5 py-0.5 rounded-full font-medium">{alerts.filter((a) => a.type !== "info").length}</span>}
+                        {tab === "alerts" && <span className="ml-1.5 bg-destructive/10 text-destructive text-[10px] px-1.5 py-0.5 rounded-full font-medium">{alerts.filter((a) => a.type !== "info").length}</span>}
                       </button>
                     ))}
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-muted-foreground bg-secondary/50 px-2.5 py-1 rounded-md">
+                    <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-muted-foreground bg-secondary/40 px-2.5 py-1 rounded-md">
                       <Search className="w-3 h-3" /><span>Buscar...</span>
                     </div>
                     <button className="relative p-1.5 rounded-md hover:bg-secondary transition-colors">
@@ -591,7 +864,7 @@ const DemoSection = () => {
                       <motion.div key="alerts" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
                         <div className="space-y-2">
                           {alerts.map((a, i) => (
-                            <div key={i} className={`bg-card border rounded-lg p-4 flex items-start justify-between gap-3 ${a.type === "error" ? "border-destructive/30" : a.type === "warning" ? "border-warning/30" : "border-border/40"}`}>
+                            <div key={i} className={`bg-card border rounded-lg p-4 flex items-start justify-between gap-3 ${a.type === "error" ? "border-destructive/20" : a.type === "warning" ? "border-warning/20" : "border-border/40"}`}>
                               <div className="flex items-start gap-3">
                                 {a.type === "error" ? <XCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" /> : a.type === "warning" ? <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" /> : <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />}
                                 <div>
