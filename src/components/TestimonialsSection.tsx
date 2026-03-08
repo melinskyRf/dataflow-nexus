@@ -4,24 +4,24 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const testimonials = [
   {
-    quote: "We cut our average query time by 60% in the first two weeks. The slow query analyzer alone paid for the entire subscription.",
+    quote: "Reduzimos o tempo médio de query em 60% nas primeiras duas semanas. O analisador de queries lentas sozinho já valeu toda a assinatura.",
     name: "Sarah Chen",
-    role: "Lead DBA at TechScale",
+    role: "Lead DBA na TechScale",
   },
   {
-    quote: "DataFlow caught a replication lag issue at 3 AM that would have caused a production outage. The alerting system is excellent.",
+    quote: "O DataFlow detectou um problema de replication lag às 3h da manhã que teria causado um outage em produção. O sistema de alertas é excelente.",
     name: "Marcus Rivera",
-    role: "VP Engineering at DataPipe",
+    role: "VP de Engenharia na DataPipe",
   },
   {
-    quote: "Managing Postgres, MongoDB, and MySQL from one dashboard saved our team hours every week. No more context switching between tools.",
+    quote: "Gerenciar Postgres, MongoDB e MySQL num único dashboard economizou horas toda semana da nossa equipe. Sem mais troca de contexto entre ferramentas.",
     name: "Akira Tanaka",
-    role: "Senior Developer at CloudNine",
+    role: "Senior Developer na CloudNine",
   },
   {
-    quote: "The schema explorer is the best I've ever used. Our entire team relies on it for planning migrations and debugging relationships.",
+    quote: "O explorador de schema é o melhor que já usei. Todo o time usa diariamente para planejar migrações e debugar relacionamentos.",
     name: "Elena Petrov",
-    role: "CTO at FinBridge",
+    role: "CTO na FinBridge",
   },
 ];
 
@@ -34,7 +34,7 @@ const TestimonialsSection = () => {
   const prev = () => setCurrent((c) => (c - 1 + testimonials.length) % testimonials.length);
 
   return (
-    <section className="section-padding border-t border-border bg-surface-subtle" ref={ref}>
+    <section className="section-padding border-t border-border" ref={ref}>
       <div className="container mx-auto px-6">
         <motion.div
           className="max-w-xl mb-12"
@@ -42,9 +42,9 @@ const TestimonialsSection = () => {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.4 }}
         >
-          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Testimonials</p>
+          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Depoimentos</p>
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-            What engineers are saying.
+            O que engenheiros estão dizendo.
           </h2>
         </motion.div>
 
@@ -71,7 +71,7 @@ const TestimonialsSection = () => {
           </div>
 
           <div className="flex items-center gap-3 mt-8">
-            <button onClick={prev} className="w-8 h-8 rounded-md border border-border flex items-center justify-center hover:bg-secondary transition-colors">
+            <button onClick={prev} className="w-8 h-8 rounded-md border border-border bg-card flex items-center justify-center hover:bg-secondary transition-colors">
               <ChevronLeft className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-1.5">
@@ -83,7 +83,7 @@ const TestimonialsSection = () => {
                 />
               ))}
             </div>
-            <button onClick={next} className="w-8 h-8 rounded-md border border-border flex items-center justify-center hover:bg-secondary transition-colors">
+            <button onClick={next} className="w-8 h-8 rounded-md border border-border bg-card flex items-center justify-center hover:bg-secondary transition-colors">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

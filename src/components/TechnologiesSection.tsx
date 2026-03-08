@@ -15,7 +15,7 @@ const TechnologiesSection = () => {
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section className="section-padding border-t border-border bg-surface-subtle" ref={ref}>
+    <section className="section-padding border-t border-border" ref={ref}>
       <div className="container mx-auto px-6">
         <motion.div
           className="text-center max-w-xl mx-auto mb-12"
@@ -23,12 +23,12 @@ const TechnologiesSection = () => {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.4 }}
         >
-          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Integrations</p>
+          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Integrações</p>
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-3">
-            Works with every database you use.
+            Compatível com os bancos que você já usa.
           </h2>
           <p className="text-muted-foreground text-sm">
-            First-class connectors for all major engines. More added every month.
+            Conectores nativos para os principais engines. Novos sendo adicionados todo mês.
           </p>
         </motion.div>
 
@@ -36,7 +36,7 @@ const TechnologiesSection = () => {
           {databases.map((db, i) => (
             <motion.div
               key={db.name}
-              className="flex flex-col items-center gap-2 p-4 rounded-lg border border-border bg-background hover:shadow-sm transition-shadow"
+              className="flex flex-col items-center gap-2 p-4 rounded-lg border border-border bg-card hover:shadow-sm transition-shadow"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={isInView ? { opacity: 1, scale: 1 } : {}}
               transition={{ duration: 0.3, delay: i * 0.05 }}
