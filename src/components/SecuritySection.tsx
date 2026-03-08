@@ -2,66 +2,49 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { Lock, Users, Eye, FileText } from "lucide-react";
 
-const securityFeatures = [
-  {
-    icon: Lock,
-    title: "Encrypted Connections",
-    description: "All database connections use TLS/SSL encryption with certificate validation.",
-  },
-  {
-    icon: Users,
-    title: "Access Control",
-    description: "Granular role-based permissions with team management and SSO support.",
-  },
-  {
-    icon: Eye,
-    title: "Activity Monitoring",
-    description: "Real-time monitoring of all database access and query execution.",
-  },
-  {
-    icon: FileText,
-    title: "Audit Logs",
-    description: "Comprehensive audit trails for compliance and forensic analysis.",
-  },
+const items = [
+  { icon: Lock, title: "Encrypted connections", description: "All connections use TLS 1.3 with certificate pinning. Credentials are encrypted at rest with AES-256." },
+  { icon: Users, title: "Access control", description: "Role-based permissions, SSO with SAML, and team management to control who can access what." },
+  { icon: Eye, title: "Activity monitoring", description: "Every query, login, and schema change is logged and available in your audit dashboard in real time." },
+  { icon: FileText, title: "Compliance ready", description: "SOC 2 Type II certified. GDPR and HIPAA compliant. Export audit logs for any compliance review." },
 ];
 
 const SecuritySection = () => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section className="py-32 relative" ref={ref}>
-      <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-neon-blue/5 rounded-full blur-[150px] -translate-y-1/2" />
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+    <section className="section-padding border-t border-border" ref={ref} id="security">
+      <div className="container mx-auto px-6">
+        <div className="grid lg:grid-cols-2 gap-12 items-start">
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6 }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.4 }}
           >
-            <span className="text-sm font-mono text-neon-cyan tracking-wider uppercase">Security</span>
-            <h2 className="text-4xl md:text-5xl font-bold mt-3 mb-6">
-              Enterprise-Grade{" "}
-              <span className="neon-gradient-text">Security</span>
+            <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Security</p>
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-4">
+              Enterprise-grade security, built in.
             </h2>
             <p className="text-muted-foreground mb-8">
-              Your data security is our top priority. Every connection is encrypted, every access is logged, and every permission is enforced.
+              We take security seriously so you can focus on your data, not your infrastructure.
             </p>
-            <div className="space-y-6">
-              {securityFeatures.map((f, i) => (
+
+            <div className="space-y-5">
+              {items.map((item, i) => (
                 <motion.div
-                  key={f.title}
-                  className="flex gap-4 items-start"
-                  initial={{ opacity: 0, x: -20 }}
+                  key={item.title}
+                  className="flex gap-3"
+                  initial={{ opacity: 0, x: -10 }}
                   animate={isInView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ duration: 0.4, delay: 0.2 + i * 0.1 }}
+                  transition={{ duration: 0.3, delay: 0.1 + i * 0.08 }}
                 >
-                  <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center shrink-0">
-                    <f.icon className="w-5 h-5 text-neon-blue" />
+                  <div className="w-8 h-8 rounded-md bg-secondary flex items-center justify-center shrink-0 mt-0.5">
+                    <item.icon className="w-4 h-4 text-muted-foreground" />
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-1">{f.title}</h4>
-                    <p className="text-sm text-muted-foreground">{f.description}</p>
+                    <h4 className="text-sm font-semibold text-foreground">{item.title}</h4>
+                    <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">{item.description}</p>
                   </div>
                 </motion.div>
               ))}
@@ -69,34 +52,40 @@ const SecuritySection = () => {
           </motion.div>
 
           <motion.div
-            className="glass-card p-8 relative"
-            initial={{ opacity: 0, x: 30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.3 }}
+            className="border border-border rounded-xl overflow-hidden bg-surface-subtle"
+            initial={{ opacity: 0, y: 16 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.4, delay: 0.2 }}
           >
-            {/* Security visual */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
-                <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-sm font-mono">TLS 1.3 • AES-256 Encryption</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
-                <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-sm font-mono">SOC 2 Type II Compliant</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
-                <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-sm font-mono">GDPR & HIPAA Ready</span>
-              </div>
-              <div className="border-t border-border pt-4 mt-4">
-                <div className="text-xs text-muted-foreground font-mono mb-2">Latest Activity</div>
+            <div className="p-4 border-b border-border">
+              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wide">Security status</span>
+            </div>
+            <div className="p-4 space-y-3">
+              {[
+                { label: "TLS 1.3 · AES-256", status: "Active" },
+                { label: "SOC 2 Type II", status: "Certified" },
+                { label: "GDPR Compliance", status: "Active" },
+                { label: "HIPAA Compliance", status: "Active" },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                  <span className="text-sm text-foreground">{row.label}</span>
+                  <span className="text-xs font-mono text-success flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-success" />
+                    {row.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="p-4 border-t border-border">
+              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wide">Recent activity</span>
+              <div className="mt-3 space-y-2">
                 {[
-                  { action: "Query executed", user: "admin@corp.io", time: "2s ago" },
-                  { action: "Schema modified", user: "dev@corp.io", time: "5m ago" },
+                  { action: "Query executed", user: "admin@company.io", time: "2s ago" },
+                  { action: "Schema modified", user: "dev@company.io", time: "5m ago" },
                   { action: "Backup completed", user: "system", time: "1h ago" },
                 ].map((log) => (
-                  <div key={log.time} className="flex justify-between text-xs py-1.5 text-muted-foreground">
-                    <span>{log.action} — <span className="text-neon-cyan">{log.user}</span></span>
+                  <div key={log.time} className="flex justify-between text-xs text-muted-foreground">
+                    <span>{log.action} · <span className="text-foreground">{log.user}</span></span>
                     <span>{log.time}</span>
                   </div>
                 ))}

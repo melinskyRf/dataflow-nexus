@@ -1,109 +1,91 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const testimonials = [
   {
-    quote: "Finally a tool that gives full visibility into our database performance. We reduced query latency by 60% in the first week.",
+    quote: "We cut our average query time by 60% in the first two weeks. The slow query analyzer alone paid for the entire subscription.",
     name: "Sarah Chen",
-    role: "Lead DBA",
-    company: "TechScale Inc.",
+    role: "Lead DBA at TechScale",
   },
   {
-    quote: "The AI-powered insights caught performance issues we'd been missing for months. An absolute game-changer for our team.",
+    quote: "DataFlow caught a replication lag issue at 3 AM that would have caused a production outage. The alerting system is excellent.",
     name: "Marcus Rivera",
-    role: "VP of Engineering",
-    company: "DataPipe Labs",
+    role: "VP Engineering at DataPipe",
   },
   {
-    quote: "Multi-database support means we manage Postgres, MongoDB, and MySQL all from one place. Incredible productivity boost.",
+    quote: "Managing Postgres, MongoDB, and MySQL from one dashboard saved our team hours every week. No more context switching between tools.",
     name: "Akira Tanaka",
-    role: "Senior Developer",
-    company: "CloudNine Systems",
+    role: "Senior Developer at CloudNine",
   },
   {
-    quote: "The visual schema explorer alone is worth the price. Our entire team uses it daily for planning and debugging.",
+    quote: "The schema explorer is the best I've ever used. Our entire team relies on it for planning migrations and debugging relationships.",
     name: "Elena Petrov",
-    role: "CTO",
-    company: "FinBridge",
+    role: "CTO at FinBridge",
   },
 ];
 
 const TestimonialsSection = () => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
   const [current, setCurrent] = useState(0);
 
   const next = () => setCurrent((c) => (c + 1) % testimonials.length);
   const prev = () => setCurrent((c) => (c - 1 + testimonials.length) % testimonials.length);
 
   return (
-    <section className="py-32 relative" ref={ref}>
+    <section className="section-padding border-t border-border bg-surface-subtle" ref={ref}>
       <div className="container mx-auto px-6">
         <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
+          className="max-w-xl mb-12"
+          initial={{ opacity: 0, y: 16 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.4 }}
         >
-          <span className="text-sm font-mono text-neon-cyan tracking-wider uppercase">Testimonials</span>
-          <h2 className="text-4xl md:text-5xl font-bold mt-3">
-            Loved by{" "}
-            <span className="neon-gradient-text">Developers</span>
+          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Testimonials</p>
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+            What engineers are saying.
           </h2>
         </motion.div>
 
         <motion.div
-          className="max-w-3xl mx-auto"
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          className="max-w-2xl"
+          initial={{ opacity: 0 }}
+          animate={isInView ? { opacity: 1 } : {}}
+          transition={{ duration: 0.4, delay: 0.1 }}
         >
-          <div className="glass-card p-8 md:p-12 text-center relative">
-            <div className="flex justify-center gap-1 mb-6">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-5 h-5 fill-neon-cyan text-neon-cyan" />
-              ))}
-            </div>
-            <motion.p
+          <div className="min-h-[160px]">
+            <motion.blockquote
               key={current}
-              className="text-lg md:text-xl mb-8 leading-relaxed"
-              initial={{ opacity: 0, y: 10 }}
+              className="text-xl md:text-2xl font-medium text-foreground leading-relaxed mb-6"
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.25 }}
             >
               "{testimonials[current].quote}"
-            </motion.p>
+            </motion.blockquote>
             <div>
-              <div className="font-semibold">{testimonials[current].name}</div>
-              <div className="text-sm text-muted-foreground">
-                {testimonials[current].role} at {testimonials[current].company}
-              </div>
+              <div className="text-sm font-semibold text-foreground">{testimonials[current].name}</div>
+              <div className="text-sm text-muted-foreground">{testimonials[current].role}</div>
             </div>
+          </div>
 
-            <div className="flex justify-center gap-3 mt-8">
-              <button
-                onClick={prev}
-                className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center hover:bg-muted transition-colors"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <div className="flex items-center gap-2">
-                {testimonials.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setCurrent(i)}
-                    className={`w-2 h-2 rounded-full transition-all ${i === current ? 'bg-neon-blue w-6' : 'bg-muted-foreground/30'}`}
-                  />
-                ))}
-              </div>
-              <button
-                onClick={next}
-                className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center hover:bg-muted transition-colors"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
+          <div className="flex items-center gap-3 mt-8">
+            <button onClick={prev} className="w-8 h-8 rounded-md border border-border flex items-center justify-center hover:bg-secondary transition-colors">
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-1.5">
+              {testimonials.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setCurrent(i)}
+                  className={`h-1.5 rounded-full transition-all ${i === current ? 'w-5 bg-foreground' : 'w-1.5 bg-border'}`}
+                />
+              ))}
             </div>
+            <button onClick={next} className="w-8 h-8 rounded-md border border-border flex items-center justify-center hover:bg-secondary transition-colors">
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
         </motion.div>
       </div>
