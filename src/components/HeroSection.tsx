@@ -14,7 +14,7 @@ const HeroSection = () => {
         />
         <div className="absolute inset-0 bg-background/60" />
       </div>
-      <div className="container mx-auto px-6">
+      <div className="container mx-auto px-6 relative z-10">
         <motion.div
           className="max-w-3xl mx-auto text-center"
           initial={{ opacity: 0, y: 16 }}
