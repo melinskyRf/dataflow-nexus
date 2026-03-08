@@ -43,7 +43,10 @@
     --success: 152 35% 42%;
     --warning: 38 55% 50%;
 
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+    --font-heading: 'Inter', system-ui, sans-serif;
+    --font-button: 'Cabin', system-ui, sans-serif;
+    --font-accent: 'Instrument Serif', serif;
     --font-mono: 'IBM Plex Mono', monospace;
 
     --sidebar-background: 216 12% 95%;
