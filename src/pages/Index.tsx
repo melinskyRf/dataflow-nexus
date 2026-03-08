@@ -3,6 +3,7 @@ import { useRef } from "react";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
+import DemoSection from "@/components/DemoSection";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import TechnologiesSection from "@/components/TechnologiesSection";
 import SecuritySection from "@/components/SecuritySection";
