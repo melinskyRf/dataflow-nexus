@@ -14,13 +14,25 @@ const Index = () => {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <HeroSection />
-      <FeaturesSection />
-      <HowItWorksSection />
-      <TechnologiesSection />
-      <SecuritySection />
-      <TestimonialsSection />
-      <PricingSection />
-      <CTASection />
+      {/* Extra space for overlapping dashboard */}
+      <div className="pt-40 md:pt-56">
+        {/* Social proof */}
+        <div className="text-center pb-16">
+          <p className="text-xs text-muted-foreground mb-5 uppercase tracking-wider">Usado por equipes de engenharia em</p>
+          <div className="flex flex-wrap justify-center items-center gap-x-10 gap-y-4 text-muted-foreground/30">
+            {["Vercel", "Stripe", "Linear", "Notion", "Figma", "GitLab"].map((name) => (
+              <span key={name} className="text-lg font-semibold tracking-tight">{name}</span>
+            ))}
+          </div>
+        </div>
+        <FeaturesSection />
+        <HowItWorksSection />
+        <TechnologiesSection />
+        <SecuritySection />
+        <TestimonialsSection />
+        <PricingSection />
+        <CTASection />
+      </div>
       <Footer />
     </div>
   );
