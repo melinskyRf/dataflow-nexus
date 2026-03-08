@@ -1,6 +1,15 @@
-import { useState, useEffect } from "react";
-import { Command, Menu, X, ChevronDown } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Command, Menu, X, ChevronDown, Layers, BarChart3, Shield, Zap, Database, Globe } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+const serviceItems = [
+  { icon: Database, label: "Data Pipelines", desc: "Ingestão e transformação em tempo real" },
+  { icon: BarChart3, label: "Analytics", desc: "Dashboards e métricas avançadas" },
+  { icon: Shield, label: "Security", desc: "Criptografia e compliance integrados" },
+  { icon: Zap, label: "Automations", desc: "Workflows inteligentes e triggers" },
+  { icon: Layers, label: "Integrations", desc: "Conecte com 200+ plataformas" },
+  { icon: Globe, label: "Edge Network", desc: "CDN global de baixa latência" },
+];
 
 const navLinks = [
   { label: "Home", href: "#" },
@@ -12,6 +21,10 @@ const navLinks = [
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 10);
@@ -23,6 +36,15 @@ const Navbar = () => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [mobileOpen]);
+
+  const handleMouseEnter = () => {
+    clearTimeout(timeoutRef.current);
+    setServicesOpen(true);
+  };
+
+  const handleMouseLeave = () => {
+    timeoutRef.current = setTimeout(() => setServicesOpen(false), 150);
+  };
 
   return (
     <>
@@ -46,16 +68,82 @@ const Navbar = () => {
 
           {/* Center Nav Links — Desktop */}
           <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="flex items-center gap-1 px-3.5 py-2 text-[13.5px] font-button text-white/60 hover:text-white transition-colors duration-200 rounded-lg hover:bg-white/[0.04]"
-              >
-                {link.label}
-                {link.hasDropdown && <ChevronDown className="w-3.5 h-3.5 opacity-50" />}
-              </a>
-            ))}
+            {navLinks.map((link) =>
+              link.hasDropdown ? (
+                <div
+                  key={link.label}
+                  className="relative"
+                  ref={dropdownRef}
+                  onMouseEnter={handleMouseEnter}
+                  onMouseLeave={handleMouseLeave}
+                >
+                  <button
+                    className="flex items-center gap-1 px-3.5 py-2 text-[13.5px] font-button text-white/60 hover:text-white transition-colors duration-200 rounded-lg hover:bg-white/[0.04]"
+                    onClick={() => setServicesOpen((v) => !v)}
+                  >
+                    {link.label}
+                    <motion.div
+                      animate={{ rotate: servicesOpen ? 180 : 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <ChevronDown className="w-3.5 h-3.5 opacity-50" />
+                    </motion.div>
+                  </button>
+
+                  <AnimatePresence>
+                    {servicesOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
+                        className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[420px] p-2 rounded-xl border border-[rgba(164,132,215,0.25)] bg-[rgba(22,18,36,0.95)] backdrop-blur-2xl shadow-2xl shadow-black/30"
+                      >
+                        <div className="grid grid-cols-2 gap-1">
+                          {serviceItems.map((item) => (
+                            <a
+                              key={item.label}
+                              href="#"
+                              className="flex items-start gap-3 px-3 py-3 rounded-lg hover:bg-white/[0.06] transition-colors duration-150 group/item"
+                            >
+                              <div className="mt-0.5 w-8 h-8 rounded-lg bg-[#7b39fc]/15 flex items-center justify-center shrink-0 group-hover/item:bg-[#7b39fc]/25 transition-colors duration-150">
+                                <item.icon className="w-4 h-4 text-[#7b39fc]" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-[13px] font-button font-medium text-white/90 group-hover/item:text-white transition-colors">
+                                  {item.label}
+                                </div>
+                                <div className="text-[11.5px] text-white/40 leading-snug mt-0.5">
+                                  {item.desc}
+                                </div>
+                              </div>
+                            </a>
+                          ))}
+                        </div>
+
+                        <div className="mt-1.5 pt-2 border-t border-white/[0.06]">
+                          <a
+                            href="#"
+                            className="flex items-center justify-between px-3 py-2 rounded-lg text-[12.5px] font-button text-white/50 hover:text-white/80 hover:bg-white/[0.04] transition-colors duration-150"
+                          >
+                            Ver todos os serviços
+                            <ChevronDown className="w-3.5 h-3.5 -rotate-90" />
+                          </a>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ) : (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="flex items-center gap-1 px-3.5 py-2 text-[13.5px] font-button text-white/60 hover:text-white transition-colors duration-200 rounded-lg hover:bg-white/[0.04]"
+                >
+                  {link.label}
+                </a>
+              )
+            )}
           </div>
 
           {/* Right CTA — Desktop */}
@@ -93,23 +181,68 @@ const Navbar = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 bg-[rgba(10,8,18,0.97)] backdrop-blur-xl flex flex-col items-center justify-center"
+            className="fixed inset-0 z-40 bg-[rgba(10,8,18,0.97)] backdrop-blur-xl flex flex-col items-center justify-center overflow-y-auto py-20"
           >
-            <nav className="flex flex-col items-center gap-6 mb-10">
-              {navLinks.map((link, i) => (
-                <motion.a
-                  key={link.label}
-                  href={link.href}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.05 * i, duration: 0.3 }}
-                  className="text-2xl font-heading font-medium text-white/80 hover:text-white transition-colors duration-200 flex items-center gap-2"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {link.label}
-                  {link.hasDropdown && <ChevronDown className="w-5 h-5 opacity-40" />}
-                </motion.a>
-              ))}
+            <nav className="flex flex-col items-center gap-5 mb-10">
+              {navLinks.map((link, i) =>
+                link.hasDropdown ? (
+                  <div key={link.label} className="flex flex-col items-center">
+                    <motion.button
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.05 * i, duration: 0.3 }}
+                      className="text-2xl font-heading font-medium text-white/80 hover:text-white transition-colors duration-200 flex items-center gap-2"
+                      onClick={() => setMobileServicesOpen((v) => !v)}
+                    >
+                      {link.label}
+                      <motion.div
+                        animate={{ rotate: mobileServicesOpen ? 180 : 0 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <ChevronDown className="w-5 h-5 opacity-40" />
+                      </motion.div>
+                    </motion.button>
+
+                    <AnimatePresence>
+                      {mobileServicesOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: "easeOut" }}
+                          className="overflow-hidden w-72 mt-3"
+                        >
+                          <div className="flex flex-col gap-1 p-2 rounded-xl border border-[rgba(164,132,215,0.2)] bg-[rgba(30,25,50,0.6)]">
+                            {serviceItems.map((item) => (
+                              <a
+                                key={item.label}
+                                href="#"
+                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/[0.06] transition-colors"
+                                onClick={() => setMobileOpen(false)}
+                              >
+                                <item.icon className="w-4 h-4 text-[#7b39fc] shrink-0" />
+                                <span className="text-[14px] font-button text-white/70">{item.label}</span>
+                              </a>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ) : (
+                  <motion.a
+                    key={link.label}
+                    href={link.href}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 * i, duration: 0.3 }}
+                    className="text-2xl font-heading font-medium text-white/80 hover:text-white transition-colors duration-200"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {link.label}
+                  </motion.a>
+                )
+              )}
             </nav>
 
             <motion.div
