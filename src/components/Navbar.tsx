@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Database, Menu, X } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
 
 const navItems = ["Produto", "Funcionalidades", "Preços", "Docs"];
 
@@ -50,6 +51,10 @@ const Navbar = () => {
 
       {mobileOpen && (
         <div className="md:hidden bg-card/95 backdrop-blur-lg border-b border-border/50 px-6 py-4 space-y-3">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs text-muted-foreground">Tema</span>
+            <ThemeToggle />
+          </div>
           {navItems.map((item) => (
             <a key={item} href="#" className="block text-sm text-muted-foreground" onClick={() => setMobileOpen(false)}>
               {item}
