@@ -5,29 +5,29 @@ import { Check } from "lucide-react";
 const plans = [
   {
     name: "Starter",
-    price: "$0",
-    period: "/month",
-    description: "For personal projects and learning.",
-    features: ["3 database connections", "Basic query analytics", "7-day data retention", "Community support"],
-    cta: "Get started free",
+    price: "Grátis",
+    period: "",
+    description: "Para projetos pessoais e aprendizado.",
+    features: ["3 conexões de banco", "Analytics básico de queries", "Retenção de dados por 7 dias", "Suporte da comunidade"],
+    cta: "Começar grátis",
     highlighted: false,
   },
   {
     name: "Pro",
-    price: "$49",
-    period: "/month",
-    description: "For teams that need full visibility.",
-    features: ["Unlimited connections", "AI query optimization", "30-day data retention", "Advanced alerts", "Team collaboration", "Priority support"],
-    cta: "Start free trial",
+    price: "R$199",
+    period: "/mês",
+    description: "Para equipes que precisam de visibilidade total.",
+    features: ["Conexões ilimitadas", "Otimização de queries com IA", "Retenção de 30 dias", "Alertas avançados", "Colaboração em equipe", "Suporte prioritário"],
+    cta: "Iniciar teste grátis",
     highlighted: true,
   },
   {
     name: "Enterprise",
-    price: "Custom",
+    price: "Sob consulta",
     period: "",
-    description: "For organizations with scale and compliance needs.",
-    features: ["Everything in Pro", "SSO & SAML", "Unlimited retention", "Dedicated engineer", "Custom SLAs", "On-premise option"],
-    cta: "Contact sales",
+    description: "Para organizações com necessidades de escala e compliance.",
+    features: ["Tudo do Pro", "SSO & SAML", "Retenção ilimitada", "Engenheiro dedicado", "SLAs customizados", "Deploy on-premise"],
+    cta: "Falar com vendas",
     highlighted: false,
   },
 ];
@@ -45,24 +45,24 @@ const PricingSection = () => {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.4 }}
         >
-          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Pricing</p>
+          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Planos</p>
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-3">
-            Simple, predictable pricing.
+            Preço simples e transparente.
           </h2>
-          <p className="text-muted-foreground text-sm">Start free. Upgrade when you're ready.</p>
+          <p className="text-muted-foreground text-sm">Comece grátis. Escale quando precisar.</p>
         </motion.div>
 
         <div className="grid md:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden border border-border max-w-4xl mx-auto">
           {plans.map((plan, i) => (
             <motion.div
               key={plan.name}
-              className={`p-6 ${plan.highlighted ? 'bg-foreground text-background' : 'bg-background'}`}
+              className={`p-6 ${plan.highlighted ? 'bg-foreground text-background' : 'bg-card'}`}
               initial={{ opacity: 0 }}
               animate={isInView ? { opacity: 1 } : {}}
               transition={{ duration: 0.3, delay: i * 0.08 }}
             >
               {plan.highlighted && (
-                <div className="text-[10px] font-medium uppercase tracking-wider text-background/60 mb-3">Most popular</div>
+                <div className="text-[10px] font-medium uppercase tracking-wider text-background/60 mb-3">Mais popular</div>
               )}
               <h3 className="text-base font-semibold mb-1">{plan.name}</h3>
               <div className="flex items-baseline gap-0.5 mb-2">
@@ -80,7 +80,7 @@ const PricingSection = () => {
                 ))}
               </ul>
 
-              <button className={`w-full py-2 rounded-md text-sm font-medium transition-colors ${
+              <button className={`w-full py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 plan.highlighted
                   ? 'bg-background text-foreground hover:bg-background/90'
                   : 'border border-border hover:bg-secondary'

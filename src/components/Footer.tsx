@@ -1,14 +1,14 @@
 import { Database } from "lucide-react";
 
 const footerLinks = {
-  Product: ["Features", "Pricing", "Changelog", "Roadmap"],
-  Resources: ["Documentation", "API Reference", "Guides", "Blog"],
-  Company: ["About", "Careers", "Contact", "Press"],
-  Legal: ["Privacy", "Terms", "Security"],
+  Produto: ["Funcionalidades", "Preços", "Changelog", "Roadmap"],
+  Recursos: ["Documentação", "API", "Guias", "Blog"],
+  Empresa: ["Sobre", "Carreiras", "Contato", "Imprensa"],
+  Legal: ["Privacidade", "Termos", "Segurança"],
 };
 
 const Footer = () => (
-  <footer className="border-t border-border py-12">
+  <footer className="border-t border-border py-12 bg-card">
     <div className="container mx-auto px-6">
       <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-10">
         <div className="col-span-2 md:col-span-1">
@@ -17,7 +17,7 @@ const Footer = () => (
             <span className="font-semibold text-sm text-foreground">DataFlow</span>
           </a>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Modern database management for modern teams.
+            Gestão moderna de bancos de dados para equipes modernas.
           </p>
         </div>
         {Object.entries(footerLinks).map(([title, links]) => (

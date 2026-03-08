@@ -5,33 +5,33 @@ import { Activity, Zap, Database, Brain, GitBranch, Shield } from "lucide-react"
 const features = [
   {
     icon: Activity,
-    title: "Real-time monitoring",
-    description: "Live dashboards for query throughput, connection pools, replication lag, and resource usage across all your databases.",
+    title: "Monitoramento em tempo real",
+    description: "Dashboards ao vivo com throughput de queries, pools de conexão, replication lag e uso de recursos em todos os seus bancos.",
   },
   {
     icon: Zap,
-    title: "Query analysis",
-    description: "Identify slow queries, review execution plans, and get actionable optimization suggestions automatically.",
+    title: "Análise de queries",
+    description: "Identifique consultas lentas, revise planos de execução e receba sugestões de otimização de forma automática.",
   },
   {
     icon: Database,
-    title: "Multi-database support",
-    description: "Connect PostgreSQL, MySQL, MongoDB, MariaDB, SQLite, and SQL Server — all from a single interface.",
+    title: "Suporte multi-banco",
+    description: "Conecte PostgreSQL, MySQL, MongoDB, MariaDB, SQLite e SQL Server — tudo em uma única interface.",
   },
   {
     icon: Brain,
-    title: "AI-powered insights",
-    description: "Get intelligent index recommendations, anomaly detection, and natural language query generation.",
+    title: "Insights com IA",
+    description: "Recomendações inteligentes de índices, detecção de anomalias e geração de queries em linguagem natural.",
   },
   {
     icon: GitBranch,
-    title: "Schema explorer",
-    description: "Visualize table relationships, track schema changes over time, and generate migration scripts.",
+    title: "Explorador de schema",
+    description: "Visualize relacionamentos entre tabelas, acompanhe mudanças no schema e gere scripts de migração.",
   },
   {
     icon: Shield,
-    title: "Automated backups",
-    description: "Schedule point-in-time backups with one click. Restore any database to any previous state in seconds.",
+    title: "Backups automáticos",
+    description: "Agende backups point-in-time com um clique. Restaure qualquer banco para qualquer estado anterior em segundos.",
   },
 ];
 
@@ -48,12 +48,12 @@ const FeaturesSection = () => {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.4 }}
         >
-          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Features</p>
+          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Funcionalidades</p>
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-3">
-            Everything you need to manage your data.
+            Tudo que você precisa para gerenciar seus dados.
           </h2>
           <p className="text-muted-foreground">
-            Built for developers and DBAs who want clarity, speed, and control over their database infrastructure.
+            Ferramentas criadas para desenvolvedores e DBAs que precisam de clareza, velocidade e controle.
           </p>
         </motion.div>
 
@@ -61,7 +61,7 @@ const FeaturesSection = () => {
           {features.map((feature, i) => (
             <motion.div
               key={feature.title}
-              className="bg-background p-6 hover:bg-surface-subtle transition-colors group"
+              className="bg-card p-6 hover:bg-surface-subtle transition-colors group"
               initial={{ opacity: 0 }}
               animate={isInView ? { opacity: 1 } : {}}
               transition={{ duration: 0.3, delay: i * 0.06 }}
