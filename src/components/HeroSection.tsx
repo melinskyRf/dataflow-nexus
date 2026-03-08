@@ -1,12 +1,20 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Play } from "lucide-react";
 import dashboardImg from "@/assets/dashboard-preview.jpg";
-import databaseImg from "@/assets/database-network.jpg";
 
 const HeroSection = () => {
   return (
-    <section className="pt-28 pb-12 md:pt-36 md:pb-20">
-      <div className="container mx-auto px-6">
+    <section className="relative pt-28 pb-12 md:pt-36 md:pb-20 min-h-screen">
+      {/* Spline 3D Background */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        {/* @ts-ignore */}
+        <spline-viewer
+          url="https://prod.spline.design/74v8BpONy6OROvwd/scene.splinecode"
+          style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}
+        />
+        <div className="absolute inset-0 bg-background/60" />
+      </div>
+      <div className="container mx-auto px-6 relative z-10">
         <motion.div
           className="max-w-3xl mx-auto text-center"
           initial={{ opacity: 0, y: 16 }}
@@ -40,16 +48,6 @@ const HeroSection = () => {
           <p className="text-xs text-muted-foreground mt-3">
             Sem cartão de crédito · Grátis para até 3 bancos de dados
           </p>
-        </motion.div>
-
-        {/* Database network image */}
-        <motion.div
-          className="mt-12 max-w-4xl mx-auto rounded-xl overflow-hidden shadow-lg shadow-foreground/5"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-        >
-          <img src={databaseImg} alt="Rede de bancos de dados interconectados" className="w-full h-auto" />
         </motion.div>
 
         {/* Dashboard preview */}
