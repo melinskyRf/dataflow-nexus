@@ -34,6 +34,7 @@ const Navbar = () => {
         </div>
 
         <div className="hidden md:flex items-center gap-2">
+          <ThemeToggle />
           <a href="#" className="text-[13px] text-muted-foreground hover:text-foreground transition-colors duration-200 px-3 py-1.5">
             Entrar
           </a>
