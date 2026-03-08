@@ -11,23 +11,15 @@ import Footer from "@/components/Footer";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+    <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <HeroSection />
-      <div id="features">
-        <FeaturesSection />
-      </div>
-      <div id="how-it-works">
-        <HowItWorksSection />
-      </div>
+      <FeaturesSection />
+      <HowItWorksSection />
       <TechnologiesSection />
-      <div id="security">
-        <SecuritySection />
-      </div>
+      <SecuritySection />
       <TestimonialsSection />
-      <div id="pricing">
-        <PricingSection />
-      </div>
+      <PricingSection />
       <CTASection />
       <Footer />
     </div>

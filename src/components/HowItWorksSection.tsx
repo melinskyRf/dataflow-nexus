@@ -1,71 +1,54 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { Link2, BarChart3, Gauge } from "lucide-react";
 
 const steps = [
   {
-    icon: Link2,
-    step: "01",
-    title: "Connect Your Databases",
-    description: "Securely connect all your databases in minutes with encrypted connections and auto-discovery.",
-    color: "text-neon-blue",
+    step: "1",
+    title: "Connect your databases",
+    description: "Add your database credentials through our secure connection wizard. We support all major database engines out of the box.",
   },
   {
-    icon: BarChart3,
-    step: "02",
-    title: "Analyze Queries & Performance",
-    description: "Get deep insights into query execution, resource usage, and bottlenecks across all databases.",
-    color: "text-neon-cyan",
+    step: "2",
+    title: "Analyze performance",
+    description: "DataFlow automatically profiles your queries, tracks slow operations, and identifies bottlenecks across your infrastructure.",
   },
   {
-    icon: Gauge,
-    step: "03",
-    title: "Optimize & Monitor",
-    description: "Apply AI-powered recommendations and set up real-time alerts to keep everything running smoothly.",
-    color: "text-neon-purple",
+    step: "3",
+    title: "Optimize & monitor",
+    description: "Apply AI-driven recommendations, set up alerts, and keep your databases running at peak performance around the clock.",
   },
 ];
 
 const HowItWorksSection = () => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section className="py-32 relative" ref={ref}>
+    <section className="section-padding border-t border-border" ref={ref} id="how-it-works">
       <div className="container mx-auto px-6">
         <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
+          className="max-w-xl mb-14"
+          initial={{ opacity: 0, y: 16 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.4 }}
         >
-          <span className="text-sm font-mono text-neon-cyan tracking-wider uppercase">How it works</span>
-          <h2 className="text-4xl md:text-5xl font-bold mt-3 mb-4">
-            Up and Running in{" "}
-            <span className="neon-gradient-text">Three Steps</span>
+          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">How it works</p>
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+            From setup to insights in minutes.
           </h2>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-8 relative">
-          {/* Connecting line */}
-          <div className="hidden md:block absolute top-24 left-[20%] right-[20%] h-px bg-gradient-to-r from-neon-blue via-neon-cyan to-neon-purple opacity-30" />
-          
-          {steps.map((step, i) => (
+        <div className="grid md:grid-cols-3 gap-8">
+          {steps.map((s, i) => (
             <motion.div
-              key={step.step}
-              className="text-center relative"
-              initial={{ opacity: 0, y: 30 }}
+              key={s.step}
+              initial={{ opacity: 0, y: 16 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: i * 0.2 }}
+              transition={{ duration: 0.4, delay: i * 0.1 }}
             >
-              <div className="relative inline-flex items-center justify-center w-20 h-20 rounded-2xl glass-card mb-6">
-                <step.icon className={`w-8 h-8 ${step.color}`} />
-                <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-muted flex items-center justify-center text-xs font-mono font-bold text-neon-blue">
-                  {step.step}
-                </span>
-              </div>
-              <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto">{step.description}</p>
+              <div className="text-4xl font-bold text-border mb-4 font-mono">{s.step}</div>
+              <h3 className="text-base font-semibold text-foreground mb-2">{s.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{s.description}</p>
             </motion.div>
           ))}
         </div>

@@ -1,91 +1,73 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import {
-  Activity, Zap, Database, Brain, GitBranch, Shield
-} from "lucide-react";
+import { Activity, Zap, Database, Brain, GitBranch, Shield } from "lucide-react";
 
 const features = [
   {
     icon: Activity,
-    title: "Real-time Monitoring",
-    description: "Track database health, connections, and query throughput with live dashboards.",
-    color: "text-neon-blue",
-    borderColor: "hover:border-neon-blue/40",
+    title: "Real-time monitoring",
+    description: "Live dashboards for query throughput, connection pools, replication lag, and resource usage across all your databases.",
   },
   {
     icon: Zap,
-    title: "Query Performance",
-    description: "Identify slow queries, analyze execution plans, and optimize performance.",
-    color: "text-neon-cyan",
-    borderColor: "hover:border-neon-cyan/40",
+    title: "Query analysis",
+    description: "Identify slow queries, review execution plans, and get actionable optimization suggestions automatically.",
   },
   {
     icon: Database,
-    title: "Multi-Database Support",
-    description: "Connect MySQL, PostgreSQL, MongoDB, and more from a single interface.",
-    color: "text-neon-purple",
-    borderColor: "hover:border-neon-purple/40",
+    title: "Multi-database support",
+    description: "Connect PostgreSQL, MySQL, MongoDB, MariaDB, SQLite, and SQL Server — all from a single interface.",
   },
   {
     icon: Brain,
-    title: "AI-Powered Insights",
-    description: "Get intelligent SQL suggestions, anomaly detection, and auto-optimization.",
-    color: "text-neon-blue",
-    borderColor: "hover:border-neon-blue/40",
+    title: "AI-powered insights",
+    description: "Get intelligent index recommendations, anomaly detection, and natural language query generation.",
   },
   {
     icon: GitBranch,
-    title: "Visual Schema Explorer",
-    description: "Navigate and edit your database schema with an interactive visual editor.",
-    color: "text-neon-cyan",
-    borderColor: "hover:border-neon-cyan/40",
+    title: "Schema explorer",
+    description: "Visualize table relationships, track schema changes over time, and generate migration scripts.",
   },
   {
     icon: Shield,
-    title: "Automated Backups",
-    description: "Schedule automated backups with point-in-time recovery and encryption.",
-    color: "text-neon-purple",
-    borderColor: "hover:border-neon-purple/40",
+    title: "Automated backups",
+    description: "Schedule point-in-time backups with one click. Restore any database to any previous state in seconds.",
   },
 ];
 
 const FeaturesSection = () => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section className="py-32 relative" ref={ref}>
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-neon-purple/5 rounded-full blur-[150px]" />
-      <div className="container mx-auto px-6 relative z-10">
+    <section className="section-padding border-t border-border" ref={ref} id="features">
+      <div className="container mx-auto px-6">
         <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
+          className="max-w-xl mb-14"
+          initial={{ opacity: 0, y: 16 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.4 }}
         >
-          <span className="text-sm font-mono text-neon-cyan tracking-wider uppercase">Features</span>
-          <h2 className="text-4xl md:text-5xl font-bold mt-3 mb-4">
-            Everything You Need to{" "}
-            <span className="neon-gradient-text">Master Your Data</span>
+          <p className="text-xs font-medium text-brand uppercase tracking-wider mb-2">Features</p>
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-3">
+            Everything you need to manage your data.
           </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">
-            Powerful tools designed for developers and DBAs who demand performance and reliability.
+          <p className="text-muted-foreground">
+            Built for developers and DBAs who want clarity, speed, and control over their database infrastructure.
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden border border-border">
           {features.map((feature, i) => (
             <motion.div
               key={feature.title}
-              className={`glass-card-hover p-6 group cursor-default ${feature.borderColor}`}
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
+              className="bg-background p-6 hover:bg-surface-subtle transition-colors group"
+              initial={{ opacity: 0 }}
+              animate={isInView ? { opacity: 1 } : {}}
+              transition={{ duration: 0.3, delay: i * 0.06 }}
             >
-              <div className={`w-12 h-12 rounded-lg bg-muted/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                <feature.icon className={`w-6 h-6 ${feature.color}`} />
-              </div>
-              <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
+              <feature.icon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors mb-4" />
+              <h3 className="text-sm font-semibold text-foreground mb-1.5">{feature.title}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
             </motion.div>
           ))}
